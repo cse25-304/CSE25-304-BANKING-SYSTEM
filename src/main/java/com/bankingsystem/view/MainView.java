@@ -12,11 +12,17 @@ import javafx.scene.control.Button;
 import java.util.Date;
 import java.time.ZoneId;
 import com.bankingsystem.model.Individual;
+import com.bankingsystem.controller.LoginController;
+import com.bankingsystem.controller.AccountController;
+import com.bankingsystem.dao.CustomerRepository;
+import com.bankingsystem.dao.DatabaseConnection;
 
 public class MainView extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        DatabaseConnection.createTables();
+        CustomerRepository customerRepository = new CustomerRepository();
 
         Label heading = new Label("BANKING SYSTEM");
         heading.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #154360;");
@@ -53,6 +59,8 @@ public class MainView extends Application {
          exitButton
 );
 
+Scene scene = new Scene(layout, 600, 400);
+
 registerButton.setOnAction(e -> {
     Label message = new Label("CUSTOMER REGISTRATION");
 
@@ -84,8 +92,15 @@ occupationField.setPromptText("Enter Occupation");
 Button submitButton = new Button("Register Customer");
 submitButton.setStyle(buttonStyle);
 
+Button backButton = new Button("Back to Menu");
+backButton.setStyle(buttonStyle);
+
 Label resultLabel = new Label();
 resultLabel.setStyle("-fx-text-fill: green; -fx-font-weight: bold;");
+
+resultLabel.setWrapText(true);
+resultLabel.setMaxWidth(450);
+resultLabel.setMinHeight(50);
 
     VBox registrationLayout = new VBox(20);
     registrationLayout.setStyle("-fx-padding: 30; -fx-alignment: center;");
@@ -100,7 +115,8 @@ resultLabel.setStyle("-fx-text-fill: green; -fx-font-weight: bold;");
     genderComboBox,
     occupationField,
     submitButton,
-    resultLabel
+    resultLabel,
+    backButton
 );
 
 submitButton.setOnAction(event -> {
@@ -134,6 +150,8 @@ Individual individual = new Individual(
     surnameField.getText()
 );
 
+customerRepository.addCustomer(individual);
+
 resultLabel.setText(
     "Customer registered successfully!\n"
     + "Customer ID: " + individual.getCustomerID()
@@ -142,12 +160,52 @@ resultLabel.setText(
 );
 });
 
+backButton.setOnAction(event -> {
+    primaryStage.setScene(scene);
+});
+
     Scene registrationScene = new Scene(registrationLayout, 600, 600);
     primaryStage.setScene(registrationScene);
 });
 
+loginButton.setOnAction(e -> {
+    LoginController loginController =
+            new LoginController(customerRepository);
+
+    LoginView loginView = new LoginView(
+    loginController,
+    primaryStage,
+    () -> primaryStage.setScene(scene)
+);
+    primaryStage.setScene(loginView.getScene());
+});
+
+openAccountButton.setOnAction(e -> {
+
+    AccountController accountController =
+            new AccountController(customerRepository);
+
+    OpenAccountView openAccountView = new OpenAccountView(
+    accountController,
+    () -> primaryStage.setScene(scene)
+);
+    primaryStage.setScene(openAccountView.getScene());
+});
+
+viewAccountsButton.setOnAction(e -> {
+    AccountController accountController =
+        new AccountController(customerRepository);
+
+    ViewAccountsView viewAccountsView =
+    new ViewAccountsView(
+        accountController,
+        () -> primaryStage.setScene(scene)
+    );
+    primaryStage.setScene(viewAccountsView.getScene());
+});
+
         exitButton.setOnAction(e -> primaryStage.close());
-        Scene scene = new Scene(layout, 600, 400);
+        
 
         primaryStage.setTitle("Banking System");
         primaryStage.setScene(scene);
